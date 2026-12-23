@@ -29,11 +29,11 @@ main{width:calc(100% - 36px);max-width:min(420px,calc(100vw - 36px));min-width:0
 header{text-align:center}
 header img{width:64px;height:64px;border-radius:15px;box-shadow:0 0 34px rgba(129,92,246,.75)}
 h1{font-size:26px;margin:10px 0 0;letter-spacing:.5px;background:linear-gradient(100deg,#c7d2fe,#f5d0fe,#a5f3fc,#c7d2fe);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 10s linear infinite}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 nav button{min-height:40px;background:none;color:var(--sub)}
 nav button[aria-selected=true]{background:linear-gradient(135deg,#4f46e5,#a21caf);color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-textarea,input[type=text],input[type=password],select{width:100%;min-width:0;padding:12px 14px;border:2px solid transparent;border-radius:14px;background:var(--field);color:var(--fg);font:inherit;outline:0}
+textarea,input[type=text],input[type=password],select{display:block;width:100%;min-width:0;padding:12px 14px;border:2px solid transparent;border-radius:14px;background:var(--field);color:var(--fg);font:inherit;outline:0}
 textarea{min-height:88px;resize:none}
 textarea:focus,input:focus,select:focus{border-color:#6366f1}
 select option{background:#16122a}
@@ -53,6 +53,11 @@ p:empty{display:none}
 #warn{color:#fbbf24}
 #list{display:flex;flex-direction:column;gap:8px}
 #list button{min-height:44px;justify-content:flex-start;padding:8px 14px;font-weight:400;font-size:14px;text-align:left;overflow-wrap:anywhere}
+.check select{width:auto;flex:none}
+#grid,#pages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#grid:empty,#pages:empty{display:none}
+#grid img,#pages img{display:block;width:100%;border-radius:8px;background:#fff}
+.group{display:flex;flex-direction:column;gap:12px}
 #hint{align-self:center;padding:1px;border-radius:99px;background:linear-gradient(110deg,#60a5fa,#a78bfa,#f0abfc,#60a5fa);background-size:300% 100%;animation:flow 8s linear infinite;opacity:.6;text-align:center}
 #hint summary{list-style:none;padding:6px 16px;border-radius:99px;background:#0c0920;font-size:12px;letter-spacing:1px;color:var(--sub);cursor:pointer}
 #hint summary::-webkit-details-marker{display:none}
@@ -76,6 +81,7 @@ p:empty{display:none}
 <nav role="tablist">
 <button type="button" role="tab" data-tab="url" aria-selected="true">網址</button>
 <button type="button" role="tab" data-tab="wifi" aria-selected="false">Wi-Fi</button>
+<button type="button" role="tab" data-tab="fmt" aria-selected="false">常用</button>
 <button type="button" role="tab" data-tab="scan" aria-selected="false">掃描</button>
 </nav>
 
@@ -85,6 +91,9 @@ p:empty{display:none}
 <button id="paste" class="primary" type="button">貼上網址</button>
 <button id="clear" type="button">清除</button>
 </div>
+<label class="check">清除追蹤參數<input type="checkbox" id="clean" checked></label>
+<label class="check">批次產生（一行一個網址）<input type="checkbox" id="batch"></label>
+<p id="cleaned"></p>
 <p id="msg" role="status"></p>
 </section>
 
@@ -101,6 +110,33 @@ p:empty{display:none}
 <p id="wmsg" role="status"></p>
 </section>
 
+<section class="card" id="tab-fmt" hidden>
+<select id="kind" aria-label="格式"><option value="vcard">電子名片</option><option value="tel">電話</option><option value="mail">Email</option><option value="sms">簡訊</option></select>
+<div class="group" id="f-vcard">
+<input type="text" id="vname" placeholder="姓名（必填）" aria-label="姓名（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" id="vorg" placeholder="單位／公司" aria-label="單位／公司" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" id="vtitle" placeholder="職稱" aria-label="職稱" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" inputmode="tel" id="vtel" placeholder="電話" aria-label="電話" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" inputmode="email" autocapitalize="off" id="vmail" placeholder="Email" aria-label="Email" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" inputmode="url" autocapitalize="off" id="vurl" placeholder="網站" aria-label="網站" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" id="vadr" placeholder="地址" aria-label="地址" autocomplete="off" autocorrect="off" spellcheck="false">
+</div>
+<div class="group" id="f-tel" hidden>
+<input type="text" inputmode="tel" id="tnum" placeholder="電話號碼" aria-label="電話號碼" autocomplete="off" autocorrect="off" spellcheck="false">
+</div>
+<div class="group" id="f-mail" hidden>
+<input type="text" inputmode="email" autocapitalize="off" id="mto" placeholder="收件人 Email（必填）" aria-label="收件人 Email（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
+<input type="text" id="msub" placeholder="主旨" aria-label="主旨" autocomplete="off" autocorrect="off" spellcheck="false">
+<textarea id="mbody" placeholder="內文" aria-label="內文"></textarea>
+</div>
+<div class="group" id="f-sms" hidden>
+<input type="text" inputmode="tel" id="snum" placeholder="收訊號碼（必填）" aria-label="收訊號碼（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
+<textarea id="sbody" placeholder="簡訊內容" aria-label="簡訊內容"></textarea>
+</div>
+<button id="fclear" type="button">清除</button>
+<p id="fmsg" role="status"></p>
+</section>
+
 <section class="card" id="options">
 <input type="text" id="caption" placeholder="標題文字（選填）" maxlength="40" aria-label="標題文字">
 <label class="check" id="showurlrow">圖片下方顯示網址<input type="checkbox" id="showurl"></label>
@@ -112,6 +148,19 @@ p:empty{display:none}
 <section class="card" id="result" hidden>
 <img id="qr" alt="QR Code">
 <button id="save" class="primary" type="button">下載圖片</button>
+</section>
+
+<section class="card" id="batchresult" hidden>
+<div id="grid"></div>
+<button id="saveall" class="primary" type="button">全部下載</button>
+</section>
+
+<section class="card" id="sheet" hidden>
+<label class="check" for="per">A4 排版<select id="per"><option value="2">每頁 2 個</option><option value="4">每頁 4 個</option><option value="6" selected>每頁 6 個</option><option value="9">每頁 9 個</option><option value="12">每頁 12 個</option></select></label>
+<button id="make" type="button">產生 A4 版面</button>
+<div id="pages"></div>
+<button id="savepages" class="primary" type="button" hidden>下載／列印 A4</button>
+<p id="amsg" role="status"></p>
 </section>
 
 <section class="card" id="history">
@@ -12572,10 +12621,53 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     if (!/\s/.test(s) && /^(www\.|([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([\/?#]|$))/i.test(s)) s = 'https://' + s;
     return s;
   }
+  var TRACK = /^(utm_[a-z0-9_]+|fbclid|gclid|dclid|gbraid|wbraid|msclkid|twclid|ttclid|yclid|igshid|igsh|mc_cid|mc_eid|_ga|_gl)$/i;
+  function strip(url, removed){
+    var m = /^(https?:\/\/([^\/?#]+)[^?#]*)\?([^#]*)(#[\s\S]*)?$/i.exec(url);
+    if (!m || /\s/.test(url)) return url;
+    var share = /(^|\.)(youtube\.com|youtu\.be|spotify\.com)$/i.test(m[2]);
+    var kept = m[3].split('&').filter(function(part){
+      var key = part.split('=')[0];
+      if (TRACK.test(key) || (share && key === 'si')) { if (removed.indexOf(key) < 0) removed.push(key); return false; }
+      return true;
+    });
+    return m[1] + (kept.length ? '?' + kept.join('&') : '') + (m[4] || '');
+  }
+  function prepare(raw, removed){
+    var v = normalize(raw);
+    return $('clean').checked ? strip(v, removed) : v;
+  }
+  function lines(){ return $('text').value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean); }
   function esc(s){ return s.replace(/([\\;,:"])/g, '\\$1'); }
 
+  function val(id){ return $(id).value.trim(); }
+  function phone(s){ return s.replace(/[^0-9+*#]/g, ''); }
+  function vesc(s){ return s.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
+  function formatted(){
+    var kind = $('kind').value;
+    if (kind === 'tel') { var t = phone(val('tnum')); return t ? 'tel:' + t : ''; }
+    if (kind === 'sms') { var n = phone(val('snum')); return n ? 'SMSTO:' + n + ':' + val('sbody') : ''; }
+    if (kind === 'mail') {
+      var to = val('mto'), q = [];
+      if (!to) return '';
+      if (val('msub')) q.push('subject=' + encodeURIComponent(val('msub')));
+      if (val('mbody')) q.push('body=' + encodeURIComponent(val('mbody')));
+      return 'mailto:' + to + (q.length ? '?' + q.join('&') : '');
+    }
+    var name = val('vname');
+    if (!name) return '';
+    var card = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + vesc(name) + ';;;;', 'FN:' + vesc(name)];
+    [['ORG:', 'vorg'], ['TITLE:', 'vtitle'], ['TEL;TYPE=CELL:', 'vtel'], ['EMAIL:', 'vmail'], ['URL:', 'vurl']].forEach(function(f){
+      if (val(f[1])) card.push(f[0] + (f[1] === 'vurl' ? val(f[1]) : vesc(val(f[1]))));
+    });
+    if (val('vadr')) card.push('ADR:;;' + vesc(val('vadr')) + ';;;;');
+    card.push('END:VCARD');
+    return card.join('\r\n');
+  }
+
   function content(){
-    if (tab === 'url') return normalize($('text').value);
+    if (tab === 'fmt') return formatted();
+    if (tab === 'url') return prepare($('text').value, []);
     var ssid = $('ssid').value, pass = $('pass').value, sec = $('sec').value;
     if (!ssid) return '';
     if (sec !== 'nopass' && !pass) return '';
@@ -12605,22 +12697,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('qr').removeAttribute('src');
   }
 
-  function render(){
-    if (tab === 'scan') return;
-    var value = content(), out = $(tab === 'url' ? 'msg' : 'wmsg');
-    out.textContent = '';
-    if (!value) return hideResult();
-    var useLogo = $('logo').checked && logoImg.complete && logoImg.naturalWidth > 0;
-    var qr;
-    try { qr = qrcode(0, useLogo ? 'H' : 'M'); qr.addData(value, 'Byte'); qr.make(); }
-    catch (e) {
-      hideResult();
-      out.textContent = useLogo ? '內容太長，請關閉「中心放 Logo」再試。' : '內容太長，無法產生 QR Code。';
-      return;
-    }
+  function useLogo(){ return $('logo').checked && logoImg.complete && logoImg.naturalWidth > 0; }
 
+  /* 回傳 canvas；內容超過容量時丟出例外 */
+  function build(value, target){
+    var logo = useLogo();
+    var qr = qrcode(0, logo ? 'H' : 'M'); qr.addData(value, 'Byte'); qr.make();
     var n = qr.getModuleCount(), quiet = 4;
-    var cell = Math.max(4, Math.floor(($('hires').checked ? 3000 : 1024) / (n + quiet * 2)));
+    var cell = Math.max(3, Math.floor(target / (n + quiet * 2)));
     var size = (n + quiet * 2) * cell;
     var canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     var pad = Math.round(size * 0.05), big = Math.round(size * 0.055), small = Math.round(size * 0.032);
@@ -12640,7 +12724,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       for (var c = 0; c < n; c++)
         if (qr.isDark(r, c)) g.fillRect((c + quiet) * cell, head + (r + quiet) * cell, cell, cell);
 
-    if (useLogo) {
+    if (logo) {
       var w = Math.round(n * cell * 0.2), x = Math.round((size - w) / 2), y = head + x;
       g.fillStyle = '#fff'; g.fillRect(x - cell, y - cell, w + cell * 2, w + cell * 2);
       var s = Math.min(logoImg.naturalWidth, logoImg.naturalHeight);
@@ -12652,13 +12736,126 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     top.forEach(function(t, i){ g.fillText(t, size / 2, pad + i * big * 1.35); });
     g.font = small + 'px ' + FONT;
     bottom.forEach(function(t, i){ g.fillText(t, size / 2, head + size + i * small * 1.4); });
+    return canvas;
+  }
 
-    var url = canvas.toDataURL('image/png');
+  function toFile(url, name){
     var bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    file = new File([bytes], 'qrcode.png', {type:'image/png'});
+    return new File([bytes], name, {type:'image/png'});
+  }
+  function deliver(files){
+    if (!files.length) return;
+    if (navigator.canShare && navigator.canShare({files:files})) {
+      navigator.share({files:files}).catch(function(){});
+      return;
+    }
+    files.forEach(function(f, i){
+      setTimeout(function(){
+        var a = document.createElement('a'), u = URL.createObjectURL(f);
+        a.href = u; a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(u); }, 5000);
+      }, i * 300);
+    });
+  }
+  function number(i){ return (i < 9 ? '0' : '') + (i + 1); }
+
+  var MAX = 30, batchFiles = [], batchValues = [], pageFiles = [], timer = 0;
+  function isBatch(){ return tab === 'url' && $('batch').checked; }
+
+  function clearSheet(){
+    pageFiles = [];
+    $('pages').textContent = ''; $('amsg').textContent = ''; $('savepages').hidden = true;
+  }
+  function addImage(box, url, alt){
+    var img = document.createElement('img'); img.src = url; img.alt = alt; box.appendChild(img);
+  }
+
+  function render(){
+    if (tab === 'scan') return;
+    clearTimeout(timer);
+    clearSheet();
+    batchFiles = []; batchValues = [];
+    $('grid').textContent = ''; $('batchresult').hidden = true; $('sheet').hidden = true;
+    var out = $({url:'msg', wifi:'wmsg', fmt:'fmsg'}[tab]);
+    out.textContent = ''; $('cleaned').textContent = '';
+
+    var removed = [], list;
+    if (isBatch()) {
+      hideResult();
+      list = lines().slice(0, MAX).map(function(x){ return prepare(x, removed); });
+    } else {
+      var one = tab === 'url' ? prepare($('text').value, removed) : content();
+      list = one ? [one] : [];
+    }
+    if (removed.length) $('cleaned').textContent = '已移除追蹤參數：' + removed.join('、') + '（取消勾選可還原）';
+    if (!list.length) return hideResult();
+
+    if (isBatch()) {
+      timer = setTimeout(function(){
+        var bad = [], total = lines().length;
+        list.forEach(function(value, i){
+          try {
+            var url = build(value, $('hires').checked ? 3000 : 1024).toDataURL('image/png');
+            batchFiles.push(toFile(url, 'qrcode-' + number(i) + '.png'));
+            batchValues.push(value);
+            addImage($('grid'), url, value);
+          } catch (e) { bad.push(i + 1); }
+        });
+        var notes = [];
+        if (total > MAX) notes.push('一次最多 ' + MAX + ' 筆，其餘未產生');
+        if (bad.length) notes.push('第 ' + bad.join('、') + ' 筆內容太長，無法產生');
+        $('msg').textContent = notes.join('；');
+        $('batchresult').hidden = $('sheet').hidden = !batchFiles.length;
+        $('saveall').textContent = '全部下載（' + batchFiles.length + ' 張）';
+      }, 250);
+      return;
+    }
+
+    var canvas;
+    try { canvas = build(list[0], $('hires').checked ? 3000 : 1024); }
+    catch (e) {
+      hideResult();
+      out.textContent = useLogo() ? '內容太長，請關閉「中心放 Logo」再試。' : '內容太長，無法產生 QR Code。';
+      return;
+    }
+    var url = canvas.toDataURL('image/png');
+    file = toFile(url, 'qrcode.png');
+    batchValues = [list[0]];
     $('qr').src = url;
     $('result').hidden = false;
+    $('sheet').hidden = false;
+  }
+
+  /* ---------- A4 排版（300 dpi） ---------- */
+  function sheets(){
+    var per = +$('per').value, cols = per >= 9 ? 3 : (per === 2 ? 1 : 2), rows = per / cols;
+    var W = 2480, H = 3508, margin = 120, gap = 60;
+    var cw = (W - margin * 2) / cols, ch = (H - margin * 2) / rows;
+    var batch = isBatch(), count = batch ? batchValues.length : per;
+    clearSheet();
+    for (var p = 0; p * per < count; p++) {
+      var page = document.createElement('canvas'), g = page.getContext('2d');
+      page.width = W; page.height = H;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      for (var k = 0; k < per && p * per + k < count; k++) {
+        var value = batchValues[batch ? p * per + k : 0];
+        var bw = cw - gap, bh = ch - gap;
+        var c = build(value, Math.floor(Math.min(bw, bh)));
+        if (c.height > bh) c = build(value, Math.floor(c.width * bh / c.height));
+        var f = Math.min(1, bw / c.width, bh / c.height), w = c.width * f, h = c.height * f;
+        var x = margin + (k % cols) * cw, y = margin + Math.floor(k / cols) * ch;
+        g.drawImage(c, x + (cw - w) / 2, y + (ch - h) / 2, w, h);
+        g.strokeStyle = '#bbb'; g.lineWidth = 2; g.setLineDash([18, 14]); g.strokeRect(x, y, cw, ch);
+      }
+      var url = page.toDataURL('image/png');
+      pageFiles.push(toFile(url, 'qrcode-A4-' + number(p) + '.png'));
+      addImage($('pages'), url, 'A4 第 ' + (p + 1) + ' 頁');
+      page.width = page.height = 0;
+    }
+    $('savepages').hidden = !pageFiles.length;
+    $('amsg').textContent = '列印時請選 A4 紙張';
   }
 
   /* ---------- 歷史紀錄（僅網址分頁） ---------- */
@@ -12672,15 +12869,19 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     items.forEach(function(v){
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = v.length > 80 ? v.slice(0, 80) + '…' : v;
-      b.onclick = function(){ $('text').value = v; render(); window.scrollTo(0, 0); };
+      b.onclick = function(){ $('text').value = v; $('batch').checked = false; render(); window.scrollTo(0, 0); };
       $('list').appendChild(b);
     });
     $('wipe').hidden = !items.length;
   }
   function remember(){
-    var v = normalize($('text').value);
-    if (!keep || tab !== 'url' || !v || !file) return;
-    items = [v].concat(items.filter(function(x){ return x !== v; })).slice(0, 10);
+    if (!keep || tab !== 'url') return;
+    var found = isBatch() ? batchValues : (file ? batchValues.slice(0, 1) : []);
+    if (!found.length) return;
+    found.slice().reverse().forEach(function(v){
+      items = [v].concat(items.filter(function(x){ return x !== v; }));
+    });
+    items = items.slice(0, 10);
     store('qr-history', items); drawHistory();
   }
   $('keep').onchange = function(){
@@ -12695,11 +12896,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('tab-url').hidden = tab !== 'url';
     $('tab-wifi').hidden = tab !== 'wifi';
     $('tab-scan').hidden = tab !== 'scan';
+    $('tab-fmt').hidden = tab !== 'fmt';
     $('options').hidden = tab === 'scan';
     $('history').hidden = tab !== 'url';
     $('showurlrow').hidden = tab !== 'url';
     $('scanresult').hidden = tab !== 'scan' || !$('found').textContent;
-    if (tab === 'scan') hideResult(); else render();
+    if (tab === 'scan') { hideResult(); $('batchresult').hidden = $('sheet').hidden = true; } else render();
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){
     b.onclick = function(){
@@ -12708,9 +12910,18 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       show();
     };
   });
-  ['text','ssid','pass','caption'].forEach(function(id){ $(id).addEventListener('input', render); });
-  ['sec','hiddennet','showurl','hires'].forEach(function(id){ $(id).addEventListener('change', render); });
+  ['text','ssid','pass','caption','vname','vorg','vtitle','vtel','vmail','vurl','vadr','tnum','mto','msub','mbody','snum','sbody'].forEach(function(id){ $(id).addEventListener('input', render); });
+  ['sec','hiddennet','showurl','hires','clean','batch'].forEach(function(id){ $(id).addEventListener('change', render); });
   $('text').addEventListener('change', remember);
+  $('kind').onchange = function(){
+    var k = this.value;
+    ['vcard','tel','mail','sms'].forEach(function(n){ $('f-' + n).hidden = n !== k; });
+    render();
+  };
+  $('fclear').onclick = function(){
+    Array.prototype.forEach.call($('tab-fmt').querySelectorAll('input,textarea'), function(e){ e.value = ''; });
+    render();
+  };
   $('sec').addEventListener('change', function(){ $('pass').hidden = this.value === 'nopass'; });
   $('showpass').onchange = function(){ $('pass').type = this.checked ? 'text' : 'password'; };
   $('logo').onchange = function(){ $('logopick').hidden = !this.checked; render(); };
@@ -12718,26 +12929,28 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var f = this.files[0]; if (!f) return;
     logoImg.src = URL.createObjectURL(f);
   };
-  $('clear').onclick = function(){ $('text').value = ''; $('msg').textContent = ''; hideResult(); };
+  $('clear').onclick = function(){ $('text').value = ''; render(); };
+  $('per').onchange = clearSheet;
+  $('make').onclick = function(){
+    $('amsg').textContent = '排版中…';
+    setTimeout(sheets, 30);
+  };
+  $('saveall').onclick = function(){ remember(); deliver(batchFiles); };
+  $('savepages').onclick = function(){ remember(); deliver(pageFiles); };
   $('paste').onclick = function(){
     var fail = function(){ $('text').focus(); $('msg').textContent = '請長按輸入框，再點選「貼上」。'; };
     if (!navigator.clipboard || !navigator.clipboard.readText) return fail();
     $('msg').textContent = '請點一下跳出的「貼上」小按鈕';
     navigator.clipboard.readText().then(function(t){
       if (!t) return fail();
-      $('text').value = t; render(); remember();
+      var old = $('text').value.replace(/\s+$/, '');
+      $('text').value = isBatch() && old ? old + '\n' + t.trim() : t; render(); remember();
     }, fail);
   };
   $('save').onclick = function(){
     if (!file) return;
     remember();
-    if (navigator.canShare && navigator.canShare({files:[file]})) {
-      navigator.share({files:[file]}).catch(function(){});
-    } else {
-      var a = document.createElement('a');
-      a.href = $('qr').src; a.download = 'qrcode.png';
-      document.body.appendChild(a); a.click(); a.remove();
-    }
+    deliver([file]);
   };
 
   /* ---------- 掃描 ---------- */
