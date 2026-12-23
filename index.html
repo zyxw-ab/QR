@@ -12759,6 +12759,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }, i * 300);
     });
   }
+  function baseName(){
+    var t = $('caption').value.replace(/[\\\/:*?"<>|\x00-\x1f\x7f]/g, '-').replace(/^[\s.\-]+|[\s.\-]+$/g, '');
+    return Array.from(t).slice(0, 40).join('') || 'qrcode';
+  }
   function number(i){ return (i < 9 ? '0' : '') + (i + 1); }
 
   var MAX = 30, batchFiles = [], batchValues = [], pageFiles = [], timer = 0;
@@ -12798,7 +12802,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         list.forEach(function(value, i){
           try {
             var url = build(value, $('hires').checked ? 3000 : 1024).toDataURL('image/png');
-            batchFiles.push(toFile(url, 'qrcode-' + number(i) + '.png'));
+            batchFiles.push(toFile(url, baseName() + '-' + number(i) + '.png'));
             batchValues.push(value);
             addImage($('grid'), url, value);
           } catch (e) { bad.push(i + 1); }
@@ -12821,7 +12825,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       return;
     }
     var url = canvas.toDataURL('image/png');
-    file = toFile(url, 'qrcode.png');
+    file = toFile(url, baseName() + '.png');
     batchValues = [list[0]];
     $('qr').src = url;
     $('result').hidden = false;
@@ -12850,7 +12854,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         g.strokeStyle = '#bbb'; g.lineWidth = 2; g.setLineDash([18, 14]); g.strokeRect(x, y, cw, ch);
       }
       var url = page.toDataURL('image/png');
-      pageFiles.push(toFile(url, 'qrcode-A4-' + number(p) + '.png'));
+      pageFiles.push(toFile(url, baseName() + '-A4-' + number(p) + '.png'));
       addImage($('pages'), url, 'A4 第 ' + (p + 1) + ' 頁');
       page.width = page.height = 0;
     }
