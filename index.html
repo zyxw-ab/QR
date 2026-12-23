@@ -18,7 +18,8 @@
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 55% at 50% 0,var(--glow),transparent 70%) no-repeat,var(--bg);color:var(--fg);font:17px/1.5 -apple-system,sans-serif;
 padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 24px)}
-main{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+html,body{width:100%;overflow-x:hidden}
+main{width:100%;min-width:0;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 header{text-align:center}
 header img{width:64px;height:64px;border-radius:15px;box-shadow:0 8px 20px rgba(37,99,235,.35)}
 h1{font-size:26px;margin:10px 0 0;letter-spacing:.5px}
@@ -33,6 +34,14 @@ button.primary{flex:2;background:linear-gradient(135deg,var(--a1),var(--a2));col
 #qr{display:block;width:100%;border-radius:14px;background:#fff;border:1px solid rgba(120,130,160,.18)}
 p{margin:0;color:var(--sub);font-size:14px;text-align:center;overflow-wrap:anywhere}
 #msg:empty,#shown:empty{display:none}
+#hint{align-self:center;margin-top:8px;padding:1px;border-radius:99px;background:linear-gradient(110deg,#60a5fa,#a78bfa,#f0abfc,#60a5fa);background-size:300% 100%;animation:flow 8s linear infinite;opacity:.6}
+#hint summary{list-style:none;padding:6px 16px;border-radius:99px;background:var(--bg);font-size:12px;letter-spacing:1px;color:var(--sub);cursor:pointer}
+#hint summary::-webkit-details-marker{display:none}
+#hint[open]{opacity:1;border-radius:18px}
+#hint[open] summary{border-radius:17px 17px 0 0}
+#hint p{padding:2px 16px 10px;background:var(--bg);border-radius:0 0 17px 17px;font-size:12px}
+@keyframes flow{to{background-position:-300% 0}}
+@media (prefers-reduced-motion:reduce){#hint{animation:none}}
 </style>
 </head>
 <body>
@@ -55,7 +64,10 @@ p{margin:0;color:var(--sub);font-size:14px;text-align:center;overflow-wrap:anywh
 <p id="shown"></p>
 <button id="save" class="primary" type="button">下載圖片</button>
 </section>
-<p id="hint" hidden>安裝到主畫面：點 Safari 的「分享」，再點「加入主畫面」</p>
+<details id="hint" hidden>
+<summary>✦ 加入主畫面</summary>
+<p>點 Safari 的「分享」，再點「加入主畫面」</p>
+</details>
 </main>
 <script>
 /* QR Code Generator for JavaScript, (c) 2009 Kazuhiko Arase, MIT License */
