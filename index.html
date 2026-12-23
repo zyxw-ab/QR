@@ -147,6 +147,7 @@ p:empty{display:none}
 
 <section class="card" id="result" hidden>
 <img id="qr" alt="QR Code">
+<p id="fname"></p>
 <button id="save" class="primary" type="button">下載圖片</button>
 </section>
 
@@ -12826,6 +12827,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
     var url = canvas.toDataURL('image/png');
     file = toFile(url, baseName() + '.png');
+    $('fname').textContent = '檔名：' + file.name;
     batchValues = [list[0]];
     $('qr').src = url;
     $('result').hidden = false;
@@ -12941,20 +12943,33 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   $('saveall').onclick = function(){ remember(); deliver(batchFiles); };
   $('savepages').onclick = function(){ remember(); deliver(pageFiles); };
+  function readClipboard(){
+    var cb = navigator.clipboard;
+    if (!cb.read) return cb.readText();
+    return cb.read().then(function(items){
+      for (var i = 0; i < items.length; i++) {
+        var types = Array.prototype.slice.call(items[i].types);
+        var type = types.indexOf('text/plain') >= 0 ? 'text/plain' : (types.indexOf('text/uri-list') >= 0 ? 'text/uri-list' : '');
+        if (type) return items[i].getType(type).then(function(blob){ return blob.text(); });
+      }
+      return '';
+    });
+  }
   $('paste').onclick = function(){
-    var fail = function(){ $('text').focus(); $('msg').textContent = '請長按輸入框，再點選「貼上」。'; };
-    if (!navigator.clipboard || !navigator.clipboard.readText) return fail();
+    var fail = function(why){ $('text').focus(); $('msg').textContent = why + '請長按輸入框，再點選「貼上」。'; };
+    if (!navigator.clipboard || !(navigator.clipboard.read || navigator.clipboard.readText)) return fail('此瀏覽器不支援按鈕貼上。');
     $('msg').textContent = '請點一下跳出的「貼上」小按鈕';
-    navigator.clipboard.readText().then(function(t){
-      if (!t) return fail();
+    readClipboard().then(function(t){
+      t = (t || '').trim();
+      if (!t) return fail('剪貼簿裡沒有讀到文字或網址。');
       var old = $('text').value.replace(/\s+$/, '');
-      $('text').value = isBatch() && old ? old + '\n' + t.trim() : t; render(); remember();
-    }, fail);
+      $('text').value = isBatch() && old ? old + '\n' + t : t; render(); remember();
+    }, function(e){ fail('系統未允許讀取剪貼簿（' + ((e && e.name) || '未知') + '）。'); });
   };
   $('save').onclick = function(){
     if (!file) return;
     remember();
-    deliver([file]);
+    deliver([new File([file], baseName() + '.png', {type:'image/png'})]);
   };
 
   /* ---------- 掃描 ---------- */
