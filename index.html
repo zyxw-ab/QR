@@ -104,6 +104,7 @@ p:empty{display:none}
 <section class="card" id="options">
 <input type="text" id="caption" placeholder="標題文字（選填）" maxlength="40" aria-label="標題文字">
 <label class="check" id="showurlrow">圖片下方顯示網址<input type="checkbox" id="showurl"></label>
+<label class="check">高解析度（大圖列印用）<input type="checkbox" id="hires"></label>
 <label class="check">中心放 Logo<input type="checkbox" id="logo"></label>
 <label class="btn" id="logopick" hidden>更換 Logo 圖片<input type="file" id="logofile" accept="image/*"></label>
 </section>
@@ -12619,7 +12620,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
 
     var n = qr.getModuleCount(), quiet = 4;
-    var cell = Math.max(4, Math.floor(1024 / (n + quiet * 2)));
+    var cell = Math.max(4, Math.floor(($('hires').checked ? 3000 : 1024) / (n + quiet * 2)));
     var size = (n + quiet * 2) * cell;
     var canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     var pad = Math.round(size * 0.05), big = Math.round(size * 0.055), small = Math.round(size * 0.032);
@@ -12708,7 +12709,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     };
   });
   ['text','ssid','pass','caption'].forEach(function(id){ $(id).addEventListener('input', render); });
-  ['sec','hiddennet','showurl'].forEach(function(id){ $(id).addEventListener('change', render); });
+  ['sec','hiddennet','showurl','hires'].forEach(function(id){ $(id).addEventListener('change', render); });
   $('text').addEventListener('change', remember);
   $('sec').addEventListener('change', function(){ $('pass').hidden = this.value === 'nopass'; });
   $('showpass').onchange = function(){ $('pass').type = this.checked ? 'text' : 'password'; };
