@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="QR 產生器">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#cfdcff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1d2350" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#160f33" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#160f33" media="(prefers-color-scheme: dark)">
 <style>
-:root{color-scheme:light dark;--bg:#eef2fb;--glow:#cfdcff;--card:#fff;--field:#f1f3f8;--fg:#14161f;--sub:#646a7c;--a1:#2563eb;--a2:#6d28d9;--shadow:0 10px 30px rgba(31,45,90,.10)}
+:root{color-scheme:light dark;--bg:#06040f;--glow:#cfdcff;--card:#fff;--field:#f1f3f8;--fg:#14161f;--sub:#646a7c;--a1:#2563eb;--a2:#6d28d9;--shadow:0 10px 30px rgba(31,45,90,.10)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0d14;--glow:#1d2350;--card:#171a24;--field:#222634;--fg:#f3f4f8;--sub:#9aa0b4;--shadow:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -26,10 +26,10 @@ h1{font-size:26px;margin:10px 0 0;letter-spacing:.5px}
 .card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
 textarea{width:100%;min-height:88px;padding:14px;border:2px solid transparent;border-radius:14px;background:var(--field);color:var(--fg);font:inherit;resize:none;outline:0}
 textarea:focus{border-color:var(--a1)}
-.row{display:flex;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{flex:1;min-height:50px;border:0;border-radius:14px;font:600 17px -apple-system,sans-serif;background:var(--field);color:var(--fg);transition:transform .1s}
 button:active{transform:scale(.97)}
-button.primary{flex:2;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+button.primary{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
 #save{flex:none;width:100%}
 #qr{display:block;width:100%;border-radius:14px;background:#fff;border:1px solid rgba(120,130,160,.18)}
 p{margin:0;color:var(--sub);font-size:14px;text-align:center;overflow-wrap:anywhere}
@@ -42,9 +42,28 @@ p{margin:0;color:var(--sub);font-size:14px;text-align:center;overflow-wrap:anywh
 #hint p{padding:2px 16px 10px;background:var(--bg);border-radius:0 0 17px 17px;font-size:12px}
 @keyframes flow{to{background-position:-300% 0}}
 @media (prefers-reduced-motion:reduce){#hint{animation:none}}
+/* aurora */
+:root{color-scheme:dark;--bg:#06040f;--card:rgba(22,18,42,.62);--field:rgba(255,255,255,.07);--fg:#f4f1ff;--sub:#a9a2c8;--a1:#4f46e5;--a2:#a21caf;--shadow:0 16px 40px rgba(0,0,0,.45)}
+html{background:#06040f}
+body{background:transparent}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(130% 90% at 50% 0,#160f33,#06040f 70%);pointer-events:none}
+#sky i{position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;margin:-75vmax;will-change:transform}
+#sky i:nth-child(1){background:radial-gradient(ellipse 24% 10% at 50% 30%,rgba(99,102,241,.55),transparent 100%);animation:spin 26s linear infinite}
+#sky i:nth-child(2){background:radial-gradient(ellipse 9% 26% at 68% 55%,rgba(192,38,211,.42),transparent 100%);animation:spin 37s linear infinite reverse}
+#sky i:nth-child(3){background:radial-gradient(ellipse 22% 8% at 42% 68%,rgba(6,182,212,.34),transparent 100%);animation:spin 49s linear infinite}
+#sky b{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 110px 90px,#c4b5fd,transparent),radial-gradient(1.5px 1.5px at 70px 160px,#a5f3fc,transparent);background-size:170px 210px;animation:twinkle 5s ease-in-out infinite alternate}
+.card{border:1px solid rgba(167,139,250,.22);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+header img{box-shadow:0 0 34px rgba(129,92,246,.75)}
+h1{background:linear-gradient(100deg,#c7d2fe,#f5d0fe,#a5f3fc,#c7d2fe);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 10s linear infinite}
+button.primary{box-shadow:0 6px 24px rgba(139,92,246,.45)}
+#hint summary,#hint p{background:#0c0920}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{from{opacity:.15}to{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#sky *,h1{animation:none}}
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <main>
 <header>
 <img src="apple-touch-icon.png" alt="">
@@ -2424,6 +2443,7 @@ var qrcode = function() {
   $('paste').addEventListener('click', function(){
     var fail = function(){ $('text').focus(); $('msg').textContent = '請長按輸入框，再點選「貼上」。'; };
     if (!navigator.clipboard || !navigator.clipboard.readText) return fail();
+    $('msg').textContent = '請點一下跳出的「貼上」小按鈕';
     navigator.clipboard.readText().then(function(t){
       if (!t) return fail();
       $('text').value = t; render();
@@ -2441,6 +2461,14 @@ var qrcode = function() {
   });
 
   if (/iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone) $('hint').hidden = false;
+  function fit(){
+    var v = window.visualViewport, m = document.querySelector('main');
+    if (!v || v.scale > 1.01) return;
+    var narrow = v.width < document.documentElement.clientWidth - 1;
+    m.style.maxWidth = narrow ? Math.min(420, v.width - 36) + 'px' : '';
+    m.style.margin = narrow ? '0' : '';
+  }
+  fit(); window.addEventListener('resize', fit);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
