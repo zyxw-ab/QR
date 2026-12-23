@@ -66,29 +66,20 @@ p:empty{display:none}
 .color{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:0 12px;border-radius:14px;background:var(--field);font-size:15px}
 .color input{width:40px;height:34px;padding:0;border:0;background:none}
 #video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000}
-.glow,.pill{background:linear-gradient(110deg,#60a5fa,#a78bfa,#f0abfc,#60a5fa);background-size:300% 100%;animation:flow 8s linear infinite;opacity:.6}
-header{position:relative}
-#hint{position:absolute;top:0;right:0;z-index:5;padding:1px;border-radius:50%}
-#hint summary{list-style:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#0c0920;color:var(--sub);cursor:pointer}
-#hint summary::-webkit-details-marker{display:none}
-#hint[open]{opacity:1}
-#hint p{position:absolute;top:48px;right:0;width:220px;padding:10px 14px;background:#0c0920;border:1px solid var(--line);border-radius:14px;font-size:13px;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.6)}
-.pill{align-self:center;position:relative;z-index:0;min-height:0;padding:7px 17px;border-radius:99px;font-size:12px;font-weight:400;letter-spacing:1px;color:var(--sub)}
+.pill{background:linear-gradient(110deg,#60a5fa,#a78bfa,#f0abfc,#60a5fa);background-size:300% 100%;animation:flow 8s linear infinite;opacity:.6}
+.pills{display:flex;justify-content:center;gap:10px}
+.pill{width:140px;position:relative;z-index:0;min-height:0;padding:7px 0;border-radius:99px;font-size:12px;font-weight:400;letter-spacing:1px;color:var(--sub)}
 .pill::before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:99px;background:#0c0920}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes twinkle{from{opacity:.15}to{opacity:.6}}
 @keyframes flow{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){#sky *,h1,.glow,.pill{animation:none}}
+@media (prefers-reduced-motion:reduce){#sky *,h1,.pill{animation:none}}
 </style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <main>
 <header>
-<details id="hint" class="glow" hidden>
-<summary aria-label="加入主畫面"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></summary>
-<p>加入主畫面：點 Safari 的「分享」，再點「加入主畫面」</p>
-</details>
 <img src="apple-touch-icon.png" alt="">
 <h1>QR Code 產生器</h1>
 </header>
@@ -226,7 +217,11 @@ header{position:relative}
 </div>
 </section>
 
+<div class="pills">
+<button id="hint" class="pill" type="button" aria-expanded="false" hidden>✦ 加入主畫面</button>
 <button id="share" class="pill" type="button">✦ 分享此 App</button>
+</div>
+<p id="tip" hidden>點 Safari 的「分享」，再點「加入主畫面」</p>
 <p id="sharemsg" role="status"></p>
 </main>
 <script>
@@ -13211,6 +13206,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   $('open').onclick = function(){ if (link) window.open(link, '_blank', 'noopener,noreferrer'); };
 
+  $('hint').onclick = function(){
+    var open = $('tip').hidden;
+    $('tip').hidden = !open;
+    this.setAttribute('aria-expanded', open);
+    if (open) $('tip').scrollIntoView({block:'nearest'});
+  };
   $('share').onclick = function(){
     var link = location.origin + location.pathname;
     var say = function(t){ $('sharemsg').textContent = t; };
