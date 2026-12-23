@@ -58,6 +58,14 @@ p:empty{display:none}
 #grid:empty,#pages:empty{display:none}
 #grid img,#pages img{display:block;width:100%;border-radius:8px;background:#fff}
 .group{display:flex;flex-direction:column;gap:12px}
+.more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px;color:var(--sub);font-size:15px;cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"＋";font-size:18px}
+.more[open] summary::after{content:"－"}
+.more[open] summary{margin-bottom:12px}
+.color{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:0 12px;border-radius:14px;background:var(--field);font-size:15px}
+.color input{width:40px;height:34px;padding:0;border:0;background:none}
+#video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000}
 #hint{align-self:center;padding:1px;border-radius:99px;background:linear-gradient(110deg,#60a5fa,#a78bfa,#f0abfc,#60a5fa);background-size:300% 100%;animation:flow 8s linear infinite;opacity:.6;text-align:center}
 #hint summary{list-style:none;padding:6px 16px;border-radius:99px;background:#0c0920;font-size:12px;letter-spacing:1px;color:var(--sub);cursor:pointer}
 #hint summary::-webkit-details-marker{display:none}
@@ -91,8 +99,6 @@ p:empty{display:none}
 <button id="paste" class="primary" type="button">貼上網址</button>
 <button id="clear" type="button">清除</button>
 </div>
-<label class="check">清除追蹤參數<input type="checkbox" id="clean" checked></label>
-<label class="check">批次產生（一行一個網址）<input type="checkbox" id="batch"></label>
 <p id="cleaned"></p>
 <p id="msg" role="status"></p>
 </section>
@@ -137,18 +143,36 @@ p:empty{display:none}
 <p id="fmsg" role="status"></p>
 </section>
 
-<section class="card" id="options">
-<input type="text" id="caption" placeholder="標題文字（選填）" maxlength="40" aria-label="標題文字">
-<label class="check" id="showurlrow">圖片下方顯示網址<input type="checkbox" id="showurl"></label>
-<label class="check">高解析度（大圖列印用）<input type="checkbox" id="hires"></label>
-<label class="check">中心放 Logo<input type="checkbox" id="logo"></label>
-<label class="btn" id="logopick" hidden>更換 Logo 圖片<input type="file" id="logofile" accept="image/*"></label>
-</section>
+
 
 <section class="card" id="result" hidden>
 <img id="qr" alt="QR Code">
 <p id="fname"></p>
 <button id="save" class="primary" type="button">下載圖片</button>
+<button id="svg" type="button">下載向量圖（SVG）</button>
+</section>
+
+<section class="card" id="options">
+<input type="text" id="caption" placeholder="標題文字（選填，也作為檔名）" maxlength="40" aria-label="標題文字">
+<details class="more">
+<summary>進階選項</summary>
+<div class="group">
+<div class="group" id="urlopts">
+<label class="check">清除追蹤參數<input type="checkbox" id="clean" checked></label>
+<label class="check">批次產生（一行一個網址）<input type="checkbox" id="batch"></label>
+</div>
+<label class="check" id="showurlrow">圖片下方顯示網址<input type="checkbox" id="showurl"></label>
+<label class="check">高解析度（大圖列印用）<input type="checkbox" id="hires"></label>
+<label class="check">中心放 Logo<input type="checkbox" id="logo"></label>
+<label class="btn" id="logopick" hidden>更換 Logo 圖片<input type="file" id="logofile" accept="image/*"></label>
+<div class="row">
+<label class="color">圖案顏色<input type="color" id="fg" value="#000000"></label>
+<label class="color">背景顏色<input type="color" id="bg" value="#ffffff"></label>
+</div>
+<button id="bw" type="button">還原黑白</button>
+</div>
+</details>
+<p id="cwarn" role="status"></p>
 </section>
 
 <section class="card" id="batchresult" hidden>
@@ -157,11 +181,16 @@ p:empty{display:none}
 </section>
 
 <section class="card" id="sheet" hidden>
+<details class="more">
+<summary>A4 排版列印</summary>
+<div class="group">
 <label class="check" for="per">A4 排版<select id="per"><option value="2">每頁 2 個</option><option value="4">每頁 4 個</option><option value="6" selected>每頁 6 個</option><option value="9">每頁 9 個</option><option value="12">每頁 12 個</option></select></label>
 <button id="make" type="button">產生 A4 版面</button>
 <div id="pages"></div>
 <button id="savepages" class="primary" type="button" hidden>下載／列印 A4</button>
 <p id="amsg" role="status"></p>
+</div>
+</details>
 </section>
 
 <section class="card" id="history">
@@ -171,8 +200,10 @@ p:empty{display:none}
 </section>
 
 <section class="card" id="tab-scan" hidden>
+<button id="live" class="primary" type="button">即時掃描</button>
+<video id="video" playsinline muted hidden></video>
 <div class="row">
-<label class="btn primary">拍照掃描<input type="file" id="camera" accept="image/*" capture="environment"></label>
+<label class="btn">拍照掃描<input type="file" id="camera" accept="image/*" capture="environment"></label>
 <label class="btn">從相簿選取<input type="file" id="album" accept="image/*"></label>
 </div>
 <p id="smsg" role="status"></p>
@@ -12693,7 +12724,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
 
   function hideResult(){
-    file = null;
+    file = null; current = null;
     $('result').hidden = true;
     $('qr').removeAttribute('src');
   }
@@ -12719,27 +12750,72 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var foot = bottom.length ? Math.round(bottom.length * small * 1.4 + pad) : 0;
 
     canvas.width = size; canvas.height = head + size + foot;
-    g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
-    g.fillStyle = '#000';
+    var fg = $('fg').value, bg = $('bg').value;
+    g.fillStyle = bg; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = fg;
     for (var r = 0; r < n; r++)
       for (var c = 0; c < n; c++)
         if (qr.isDark(r, c)) g.fillRect((c + quiet) * cell, head + (r + quiet) * cell, cell, cell);
 
     if (logo) {
       var w = Math.round(n * cell * 0.2), x = Math.round((size - w) / 2), y = head + x;
-      g.fillStyle = '#fff'; g.fillRect(x - cell, y - cell, w + cell * 2, w + cell * 2);
+      g.fillStyle = bg; g.fillRect(x - cell, y - cell, w + cell * 2, w + cell * 2);
       var s = Math.min(logoImg.naturalWidth, logoImg.naturalHeight);
       g.drawImage(logoImg, (logoImg.naturalWidth - s) / 2, (logoImg.naturalHeight - s) / 2, s, s, x, y, w, w);
     }
 
-    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'top';
     g.font = '700 ' + big + 'px ' + FONT;
     top.forEach(function(t, i){ g.fillText(t, size / 2, pad + i * big * 1.35); });
     g.font = small + 'px ' + FONT;
     bottom.forEach(function(t, i){ g.fillText(t, size / 2, head + size + i * small * 1.4); });
+
+    canvas.svg = function(){
+      var out = ['<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + size + '" height="' + canvas.height + '" viewBox="0 0 ' + size + ' ' + canvas.height + '">',
+        '<rect width="100%" height="100%" fill="' + bg + '"/>'];
+      var d = '';
+      for (var r = 0; r < n; r++)
+        for (var c = 0; c < n; c++)
+          if (qr.isDark(r, c)) d += 'M' + (c + quiet) * cell + ' ' + (head + (r + quiet) * cell) + 'h' + cell + 'v' + cell + 'h-' + cell + 'z';
+      out.push('<path shape-rendering="crispEdges" fill="' + fg + '" d="' + d + '"/>');
+      if (logo) {
+        var w = Math.round(n * cell * 0.2), x = Math.round((size - w) / 2), y = head + x;
+        out.push('<rect x="' + (x - cell) + '" y="' + (y - cell) + '" width="' + (w + cell * 2) + '" height="' + (w + cell * 2) + '" fill="' + bg + '"/>');
+        var href = square(logoImg, 512);
+        out.push('<image x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '" href="' + href + '" xlink:href="' + href + '"/>');
+      }
+      function text(t, ty, px, weight){
+        out.push('<text x="' + size / 2 + '" y="' + Math.round(ty + px * 0.88) + '" text-anchor="middle" font-family="PingFang TC, Microsoft JhengHei, sans-serif" font-size="' + px + '" font-weight="' + weight + '" fill="' + fg + '">' + xml(t) + '</text>');
+      }
+      top.forEach(function(t, i){ text(t, pad + i * big * 1.35, big, 700); });
+      bottom.forEach(function(t, i){ text(t, head + size + i * small * 1.4, small, 400); });
+      out.push('</svg>');
+      return out.join('\n');
+    };
     return canvas;
   }
 
+  function xml(t){ return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function square(img, px){
+    var c = document.createElement('canvas'), s = Math.min(img.naturalWidth, img.naturalHeight);
+    c.width = c.height = px;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, px, px);
+    return c.toDataURL('image/png');
+  }
+  function luminance(hex){
+    var v = [1, 3, 5].map(function(i){
+      var x = parseInt(hex.substr(i, 2), 16) / 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function checkColors(){
+    var f = luminance($('fg').value), b = luminance($('bg').value);
+    var ratio = (Math.max(f, b) + 0.05) / (Math.min(f, b) + 0.05);
+    $('cwarn').textContent = f > b ? '⚠ 圖案比背景淺，部分手機掃不出來' : (ratio < 4.5 ? '⚠ 顏色對比太低，可能掃不出來' : '');
+  }
+  var current = null;
   function toFile(url, name){
     var bin = atob(url.split(',')[1]), bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -12826,6 +12902,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       return;
     }
     var url = canvas.toDataURL('image/png');
+    current = canvas;
     file = toFile(url, baseName() + '.png');
     $('fname').textContent = '檔名：' + file.name;
     batchValues = [list[0]];
@@ -12875,7 +12952,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     items.forEach(function(v){
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = v.length > 80 ? v.slice(0, 80) + '…' : v;
-      b.onclick = function(){ $('text').value = v; $('batch').checked = false; render(); window.scrollTo(0, 0); };
+      b.onclick = function(){ $('text').value = v; $('batch').checked = false; saveSettings(); render(); window.scrollTo(0, 0); };
       $('list').appendChild(b);
     });
     $('wipe').hidden = !items.length;
@@ -12897,6 +12974,24 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   $('wipe').onclick = function(){ items = []; store('qr-history', []); drawHistory(); };
 
+  /* ---------- 記住設定（不含任何輸入內容） ---------- */
+  var CHECKS = ['clean','batch','showurl','hires','logo'], VALUES = ['fg','bg','per'];
+  function saveSettings(){
+    var o = {};
+    CHECKS.forEach(function(id){ o[id] = $(id).checked; });
+    VALUES.forEach(function(id){ o[id] = $(id).value; });
+    store('qr-settings', o);
+  }
+  function restoreSettings(){
+    var o = load('qr-settings', {}) || {};
+    CHECKS.forEach(function(id){ if (typeof o[id] === 'boolean') $(id).checked = o[id]; });
+    VALUES.forEach(function(id){ if (typeof o[id] === 'string') $(id).value = o[id]; });
+    $('logopick').hidden = !$('logo').checked;
+    var mine = load('qr-logo', '');
+    if (typeof mine === 'string' && mine.indexOf('data:image/png') === 0) logoImg.src = mine;
+    checkColors();
+  }
+
   /* ---------- 事件 ---------- */
   function show(){
     $('tab-url').hidden = tab !== 'url';
@@ -12906,6 +13001,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('options').hidden = tab === 'scan';
     $('history').hidden = tab !== 'url';
     $('showurlrow').hidden = tab !== 'url';
+    $('urlopts').hidden = tab !== 'url';
+    if (tab !== 'scan') stopLive();
     $('scanresult').hidden = tab !== 'scan' || !$('found').textContent;
     if (tab === 'scan') { hideResult(); $('batchresult').hidden = $('sheet').hidden = true; } else render();
   }
@@ -12933,10 +13030,26 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   $('logo').onchange = function(){ $('logopick').hidden = !this.checked; render(); };
   $('logofile').onchange = function(){
     var f = this.files[0]; if (!f) return;
-    logoImg.src = URL.createObjectURL(f);
+    var img = new Image(), src = URL.createObjectURL(f);
+    img.onload = function(){
+      var data = square(img, 256);
+      URL.revokeObjectURL(src);
+      store('qr-logo', data); logoImg.src = data;
+    };
+    img.src = src;
   };
   $('clear').onclick = function(){ $('text').value = ''; render(); };
-  $('per').onchange = clearSheet;
+  $('per').onchange = function(){ clearSheet(); saveSettings(); };
+  CHECKS.forEach(function(id){ $(id).addEventListener('change', saveSettings); });
+  ['fg','bg'].forEach(function(id){
+    $(id).addEventListener('input', function(){ checkColors(); saveSettings(); render(); });
+  });
+  $('bw').onclick = function(){ $('fg').value = '#000000'; $('bg').value = '#ffffff'; checkColors(); saveSettings(); render(); };
+  $('svg').onclick = function(){
+    if (!current) return;
+    remember();
+    deliver([new File([current.svg()], baseName() + '.svg', {type:'image/svg+xml'})]);
+  };
   $('make').onclick = function(){
     $('amsg').textContent = '排版中…';
     setTimeout(sheets, 30);
@@ -13015,10 +13128,60 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('scanresult').hidden = false;
   }
 
+  var stream = null, loop = 0, starting = 0;
+  function stopLive(){
+    starting++;
+    clearTimeout(loop);
+    if (stream) stream.getTracks().forEach(function(t){ t.stop(); });
+    stream = null;
+    $('video').srcObject = null; $('video').hidden = true;
+    $('live').textContent = '即時掃描';
+  }
+  function tick(){
+    if (!stream) return;
+    var v = $('video');
+    if (v.videoWidth) {
+      var k = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      var g = c.getContext('2d', {willReadFrequently:true});
+      g.drawImage(v, 0, 0, c.width, c.height);
+      var r = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts:'attemptBoth'});
+      if (r && r.binaryData.length) {
+        var value;
+        try { value = new TextDecoder('utf-8', {fatal:true}).decode(new Uint8Array(r.binaryData)); }
+        catch (e) { value = r.data; }
+        stopLive(); $('smsg').textContent = ''; present(value);
+        return;
+      }
+    }
+    loop = setTimeout(tick, 200);
+  }
+  $('live').onclick = function(){
+    if (stream) { stopLive(); $('smsg').textContent = ''; return; }
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { $('smsg').textContent = '此瀏覽器不支援即時掃描，請改用拍照掃描。'; return; }
+    var turn = ++starting;
+    $('scanresult').hidden = true; $('found').textContent = '';
+    $('smsg').textContent = '開啟相機中…';
+    md.getUserMedia({video:{facingMode:'environment'}, audio:false}).then(function(s){
+      if (turn !== starting || tab !== 'scan') { s.getTracks().forEach(function(t){ t.stop(); }); return; }
+      stream = s;
+      var v = $('video'); v.srcObject = s; v.hidden = false; v.play().catch(function(){});
+      $('live').textContent = '停止掃描';
+      $('smsg').textContent = '將 QR Code 對準畫面';
+      tick();
+    }, function(e){
+      if (turn === starting) $('smsg').textContent = '無法開啟相機（' + ((e && e.name) || '未知') + '），請允許相機權限或改用拍照掃描。';
+    });
+  };
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && stream) { stopLive(); $('smsg').textContent = ''; } });
+
   ['camera','album'].forEach(function(id){
     $(id).onchange = function(){
       var input = this, f = input.files[0];
       if (!f) return;
+      stopLive();
       $('scanresult').hidden = true; $('found').textContent = '';
       $('smsg').textContent = '辨識中…';
       var img = new Image(), src = URL.createObjectURL(f);
@@ -13043,6 +13206,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   $('open').onclick = function(){ if (link) window.open(link, '_blank', 'noopener,noreferrer'); };
 
+  restoreSettings();
   drawHistory();
   show();
   if (/iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone) $('hint').hidden = false;
