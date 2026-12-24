@@ -27,7 +27,17 @@ main{width:calc(100% - 36px);max-width:min(420px,calc(100vw - 36px));min-width:0
 #sky i:nth-child(3){background:radial-gradient(ellipse 22% 8% at 42% 68%,rgba(6,182,212,.34),transparent 100%);animation:spin 49s linear infinite}
 #sky b{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 110px 90px,#c4b5fd,transparent),radial-gradient(1.5px 1.5px at 70px 160px,#a5f3fc,transparent);background-size:170px 210px;animation:twinkle 5s ease-in-out infinite alternate}
 header{text-align:center}
-header img{width:64px;height:64px;border-radius:15px;box-shadow:0 0 34px rgba(129,92,246,.75)}
+header img{display:block;width:64px;height:64px;border-radius:15px;box-shadow:0 0 34px rgba(129,92,246,.75)}
+#me{position:relative;display:block;width:80px;height:80px;min-height:0;margin:-8px auto;padding:8px;background:none;border-radius:0}
+#me i{position:absolute;inset:0;pointer-events:none;background:
+linear-gradient(#c4b5fd,#c4b5fd) 0 0/14px 1.5px,linear-gradient(#c4b5fd,#c4b5fd) 0 0/1.5px 14px,
+linear-gradient(#c4b5fd,#c4b5fd) 100% 0/14px 1.5px,linear-gradient(#c4b5fd,#c4b5fd) 100% 0/1.5px 14px,
+linear-gradient(#c4b5fd,#c4b5fd) 0 100%/14px 1.5px,linear-gradient(#c4b5fd,#c4b5fd) 0 100%/1.5px 14px,
+linear-gradient(#c4b5fd,#c4b5fd) 100% 100%/14px 1.5px,linear-gradient(#c4b5fd,#c4b5fd) 100% 100%/1.5px 14px;
+background-repeat:no-repeat;animation:peek 3.6s ease-in-out infinite}
+@keyframes peek{0%,100%{opacity:.18;transform:scale(.97)}50%{opacity:.7;transform:scale(1.06)}}
+#full.zoom img{animation:grow .3s ease-out}
+@keyframes grow{from{transform:translateY(-30vh) scale(.18);opacity:0}to{transform:none;opacity:1}}
 h1{font-size:26px;margin:10px 0 0;letter-spacing:.5px;background:linear-gradient(100deg,#c7d2fe,#f5d0fe,#a5f3fc,#c7d2fe);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 10s linear infinite}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 nav button{min-height:40px;background:none;color:var(--sub)}
@@ -63,6 +73,7 @@ input::-webkit-date-and-time-value{text-align:left}
 #favs .fav button:last-child{width:44px;flex:none;color:var(--sub)}
 #full{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#fff}
 #full img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain}
+#full p{color:#333;font-size:16px}
 #full span{font-size:14px;padding:4px 14px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
 #list button{min-height:44px;justify-content:flex-start;padding:8px 14px;font-weight:400;font-size:14px;text-align:left;overflow-wrap:anywhere}
 .check select{width:auto;flex:none}
@@ -85,14 +96,14 @@ input::-webkit-date-and-time-value{text-align:left}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes twinkle{from{opacity:.15}to{opacity:.6}}
 @keyframes flow{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){#sky *,h1,.pill{animation:none}}
+@media (prefers-reduced-motion:reduce){#sky *,h1,.pill,#me i,#full.zoom img{animation:none}#me i{opacity:.45}}
 </style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <main>
 <header>
-<img src="apple-touch-icon.png" alt="">
+<button id="me" type="button" aria-label="放大顯示本網頁的 QR Code"><img src="apple-touch-icon.png" alt=""><i></i></button>
 <h1>QR Code 產生器</h1>
 </header>
 
@@ -254,7 +265,7 @@ input::-webkit-date-and-time-value{text-align:left}
 </div>
 </section>
 
-<div id="full" role="dialog" aria-label="全螢幕 QR Code" hidden><img id="fullimg" alt="QR Code"><span>點一下關閉</span></div>
+<div id="full" role="dialog" aria-label="全螢幕 QR Code" hidden><img id="fullimg" alt="QR Code"><p id="fulltext"></p><span>點一下關閉</span></div>
 
 <div class="pills">
 <button id="hint" class="pill" type="button" aria-expanded="false" hidden>✦ 加入主畫面</button>
@@ -13075,7 +13086,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       lock = l;
     }).catch(function(){});
   }
-  function openFull(src, bg){
+  function openFull(src, bg, text){
+    $('fulltext').textContent = text || '';
+    $('full').className = text ? 'zoom' : '';
     $('fullimg').src = src; $('full').style.background = bg;
     $('full').hidden = false; document.body.style.overflow = 'hidden';
     wake();
@@ -13085,6 +13098,28 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     if (lock) { lock.release().catch(function(){}); lock = null; }
   }
   $('full').onclick = closeFull;
+
+  /* 點頁首圖示：顯示開啟本網頁的 QR Code（固定黑白，中心放圖示） */
+  var iconImg = new Image();
+  iconImg.src = 'icon-192.png';
+  function appCode(){
+    var qr = qrcode(0, 'H'); qr.addData(location.origin + location.pathname, 'Byte'); qr.make();
+    var n = qr.getModuleCount(), cell = Math.floor(1024 / (n + 8)), size = (n + 8) * cell;
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = size;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++)
+      for (var k = 0; k < n; k++)
+        if (qr.isDark(r, k)) g.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+    if (iconImg.complete && iconImg.naturalWidth) {
+      var w = Math.round(n * cell * 0.2), x = Math.round((size - w) / 2);
+      g.fillStyle = '#fff'; g.fillRect(x - cell, x - cell, w + cell * 2, w + cell * 2);
+      g.drawImage(iconImg, x, x, w, w);
+    }
+    return c.toDataURL('image/png');
+  }
+  $('me').onclick = function(){ openFull(appCode(), '#ffffff', '掃描開啟 QR Code 產生器'); };
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeFull(); });
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) wake(); });
   $('fullbtn').onclick = function(){ if (file) { remember(); openFull($('qr').src, $('bg').value); } };
