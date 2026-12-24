@@ -73,6 +73,21 @@ input::-webkit-date-and-time-value{text-align:left}
 #full img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain}
 #box{display:contents}
 #full p:empty{display:none}
+#acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#acts[hidden]{display:none}
+#how{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:rgba(6,4,15,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#how[hidden]{display:none}
+#how>div{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(340px,100%);max-height:100%;overflow:auto;padding:20px 18px;border-radius:28px;border:1px solid rgba(196,181,253,.28);background:linear-gradient(160deg,rgba(40,30,78,.96),rgba(12,9,32,.97));box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(139,92,246,.22);animation:grow .28s ease-out}
+#how h2{margin:0;font-size:16px;font-weight:600;letter-spacing:1px}
+#how ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%;flex:none}
+#how li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+#how li b{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+#how li img{width:48px;height:48px;border-radius:12px}
+#how li svg{width:44px;height:44px;fill:none;stroke:#c4b5fd;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#how li p{text-align:left;font-size:13px;line-height:1.5}
+#how li strong{display:block;color:var(--fg);font-size:14px}
+#how button{min-height:42px;padding:0 24px;font-size:14px;border-radius:99px;border:1px solid var(--line);flex:none}
+#how span{color:var(--sub);font-size:12px}
 #full.app{background:rgba(6,4,15,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #full.app #box{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(340px,100%);max-height:100%;overflow:auto;padding:18px;border-radius:28px;border:1px solid rgba(196,181,253,.28);background:linear-gradient(160deg,rgba(38,30,72,.94),rgba(12,9,28,.96));box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 44px rgba(129,92,246,.28)}
 #full.app img{width:100%;height:auto;max-height:none;border-radius:18px}
@@ -101,7 +116,7 @@ input::-webkit-date-and-time-value{text-align:left}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes twinkle{from{opacity:.15}to{opacity:.6}}
 @keyframes flow{to{background-position:-300% 0}}
-@media (prefers-reduced-motion:reduce){#sky *,h1,.pill,#me i,#me i::after,#full.zoom #box{animation:none}}
+@media (prefers-reduced-motion:reduce){#sky *,h1,.pill,#me i,#me i::after,#full.zoom #box,#how>div{animation:none}}
 </style>
 </head>
 <body>
@@ -270,14 +285,24 @@ input::-webkit-date-and-time-value{text-align:left}
 </div>
 </section>
 
-<div id="full" role="dialog" aria-label="全螢幕 QR Code" hidden><div id="box"><img id="fullimg" alt="QR Code"><p id="fulltext"></p><button id="plain" type="button" hidden></button><span>點一下關閉</span></div></div>
+<div id="full" role="dialog" aria-label="全螢幕 QR Code" hidden><div id="box"><img id="fullimg" alt="QR Code"><p id="fulltext"></p><div id="acts" hidden><button id="send" type="button">傳送連結</button><button id="plain" type="button"></button></div><p id="sharemsg" role="status"></p><span>點一下關閉</span></div></div>
+
+<div id="how" role="dialog" aria-label="分享教學" hidden><div>
+<h2>怎麼分享給朋友？</h2>
+<ol>
+<li><b><img src="apple-touch-icon.png?v=9" alt=""></b><p><strong>點最上方的圖示</strong>會跳出本網頁的 QR Code</p></li>
+<li><b><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M19 17v-3h3M26 14h3v3M29 27v3h-3M22 30h-3v-3M17 22h14M21 39h6"/></svg></b><p><strong>在身邊：請對方掃描</strong>用手機相機對準，點跳出的連結</p></li>
+<li><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 19h-4v22h22V19h-4M24 30V6M16 14l8-8 8 8"/></svg></b><p><strong>不在身邊：傳送連結</strong>在 QR Code 視窗按「傳送連結」，選 LINE、訊息等</p></li>
+</ol>
+<button id="go" type="button">顯示 QR Code</button>
+<span>點空白處關閉</span>
+</div></div>
 
 <div class="pills">
 <button id="hint" class="pill" type="button" aria-expanded="false" hidden>✦ 加入主畫面</button>
 <button id="share" class="pill" type="button">✦ 分享此 App</button>
 </div>
 <p id="tip" hidden>點 Safari 的「分享」，再點「加入主畫面」</p>
-<p id="sharemsg" role="status"></p>
 </main>
 <script>
 /* QR Code Generator for JavaScript, (c) 2009 Kazuhiko Arase, MIT License */
@@ -13093,7 +13118,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   function openFull(src, bg, text){
     $('fulltext').textContent = text || '';
-    $('plain').hidden = true;
+    $('acts').hidden = true;
+    $('sharemsg').textContent = '';
     $('full').className = text ? 'app zoom' : '';
     $('fullimg').src = src; $('full').style.background = text ? '' : bg;
     $('full').hidden = false; document.body.style.overflow = 'hidden';
@@ -13129,11 +13155,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   function showApp(){
     openFull(bw ? appCode() : 'share.png', '#ffffff', '掃描開啟 QR Code 產生器');
     $('plain').textContent = bw ? '換回彩色版' : '掃不到？換黑白版';
-    $('plain').hidden = false;
+    $('acts').hidden = false;
   }
   $('me').onclick = function(){ bw = false; showApp(); };
   $('plain').onclick = function(e){ e.stopPropagation(); bw = !bw; showApp(); };
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeFull(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { closeFull(); closeHow(); } });
+  function closeHow(){ $('how').hidden = true; document.body.style.overflow = ''; }
+  $('share').onclick = function(){ $('how').hidden = false; document.body.style.overflow = 'hidden'; };
+  $('how').onclick = function(e){ if (e.target === this) closeHow(); };
+  $('go').onclick = function(){ closeHow(); bw = false; showApp(); };
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) wake(); });
   $('fullbtn').onclick = function(){ if (file) { remember(); openFull($('qr').src, $('bg').value); } };
 
@@ -13441,7 +13471,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     this.setAttribute('aria-expanded', open);
     if (open) $('tip').scrollIntoView({block:'nearest'});
   };
-  $('share').onclick = function(){
+  $('send').onclick = function(e){
+    e.stopPropagation();
     var link = location.origin + location.pathname;
     var say = function(t){ $('sharemsg').textContent = t; };
     var copy = function(){
