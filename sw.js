@@ -1,7 +1,7 @@
 // 有網路時用最新版；沒網路或超過 2 秒未回應，改用手機裡的版本。
-const CACHE = 'qr-v3';
+const CACHE = 'qr-v5';
 const WAIT = 2000;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'logo.png', 'share.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)
