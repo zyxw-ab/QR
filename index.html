@@ -54,6 +54,16 @@ p:empty{display:none}
 #list{display:flex;flex-direction:column;gap:8px}
 #list:empty{display:none}
 #history{padding:10px 16px}
+input[type=datetime-local],input[type=date]{display:block;width:100%;min-width:0;min-height:50px;padding:10px 14px;border:2px solid transparent;border-radius:14px;background:var(--field);color:var(--fg);font:inherit;outline:0;-webkit-appearance:none;appearance:none}
+input::-webkit-date-and-time-value{text-align:left}
+.field{display:flex;flex-direction:column;gap:4px;color:var(--sub);font-size:14px}
+#favs .fav{display:flex;gap:8px}
+#favs .fav button{min-height:44px;font-size:14px;font-weight:400}
+#favs .fav button:first-child{flex:1;min-width:0;justify-content:flex-start;padding:8px 14px;text-align:left;overflow-wrap:anywhere}
+#favs .fav button:last-child{width:44px;flex:none;color:var(--sub)}
+#full{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#fff}
+#full img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain}
+#full span{font-size:14px;padding:4px 14px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
 #list button{min-height:44px;justify-content:flex-start;padding:8px 14px;font-weight:400;font-size:14px;text-align:left;overflow-wrap:anywhere}
 .check select{width:auto;flex:none}
 #grid,#pages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -117,7 +127,7 @@ p:empty{display:none}
 </section>
 
 <section class="card" id="tab-fmt" hidden>
-<select id="kind" aria-label="格式"><option value="vcard">電子名片</option><option value="tel">電話</option><option value="mail">Email</option><option value="sms">簡訊</option></select>
+<select id="kind" aria-label="格式"><option value="vcard">電子名片</option><option value="tel">電話</option><option value="mail">Email</option><option value="sms">簡訊</option><option value="event">行事曆活動</option><option value="geo">地點</option></select>
 <div class="group" id="f-vcard">
 <input type="text" id="vname" placeholder="姓名（必填）" aria-label="姓名（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
 <input type="text" id="vorg" placeholder="單位／公司" aria-label="單位／公司" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -139,6 +149,18 @@ p:empty{display:none}
 <input type="text" inputmode="tel" id="snum" placeholder="收訊號碼（必填）" aria-label="收訊號碼（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
 <textarea id="sbody" placeholder="簡訊內容" aria-label="簡訊內容"></textarea>
 </div>
+<div class="group" id="f-event" hidden>
+<input type="text" id="etitle" placeholder="活動名稱（必填）" aria-label="活動名稱（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
+<label class="check">整天<input type="checkbox" id="allday"></label>
+<label class="field">開始（必填）<input type="datetime-local" id="estart"></label>
+<label class="field">結束（不填則為 1 小時）<input type="datetime-local" id="eend"></label>
+<input type="text" id="eloc" placeholder="地點" aria-label="地點" autocomplete="off" autocorrect="off" spellcheck="false">
+<textarea id="edesc" placeholder="備註" aria-label="備註"></textarea>
+</div>
+<div class="group" id="f-geo" hidden>
+<input type="text" id="gq" placeholder="地址、地名或座標（必填）" aria-label="地址、地名或座標（必填）" autocomplete="off" autocorrect="off" spellcheck="false">
+<select id="gmap" aria-label="地圖"><option value="google">用 Google 地圖開啟</option><option value="apple">用 Apple 地圖開啟</option></select>
+</div>
 <button id="fclear" type="button">清除</button>
 <p id="fmsg" role="status"></p>
 </section>
@@ -149,7 +171,15 @@ p:empty{display:none}
 <img id="qr" alt="QR Code">
 <p id="fname"></p>
 <button id="save" class="primary" type="button">下載圖片</button>
-<button id="svg" type="button">下載向量圖（SVG）</button>
+<div class="row">
+<button id="copyimg" type="button">複製圖片</button>
+<button id="fullbtn" type="button">全螢幕顯示</button>
+</div>
+<div class="row">
+<button id="svg" type="button">下載 SVG</button>
+<button id="favadd" type="button">加入收藏</button>
+</div>
+<p id="rmsg" role="status"></p>
 </section>
 
 <section class="card" id="options">
@@ -159,7 +189,7 @@ p:empty{display:none}
 <div class="group">
 <div class="group" id="urlopts">
 <label class="check">清除追蹤參數<input type="checkbox" id="clean" checked></label>
-<label class="check">批次產生（一行一個網址）<input type="checkbox" id="batch"></label>
+<label class="check">批次產生（一行一個，可加「,標題」）<input type="checkbox" id="batch"></label>
 </div>
 <label class="check" id="showurlrow">圖片下方顯示網址<input type="checkbox" id="showurl"></label>
 <label class="check">高解析度（大圖列印用）<input type="checkbox" id="hires"></label>
@@ -193,6 +223,11 @@ p:empty{display:none}
 </details>
 </section>
 
+<section class="card" id="favs" hidden>
+<p class="title2">常用收藏（點一下全螢幕顯示）</p>
+<div class="group" id="favlist"></div>
+</section>
+
 <section class="card" id="history">
 <label class="check">記錄網址歷史（只存在本機）<input type="checkbox" id="keep"></label>
 <div id="list"></div>
@@ -218,6 +253,8 @@ p:empty{display:none}
 <button id="open" class="primary" type="button">開啟網址</button>
 </div>
 </section>
+
+<div id="full" role="dialog" aria-label="全螢幕 QR Code" hidden><img id="fullimg" alt="QR Code"><span>點一下關閉</span></div>
 
 <div class="pills">
 <button id="hint" class="pill" type="button" aria-expanded="false" hidden>✦ 加入主畫面</button>
@@ -12677,8 +12714,35 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   function val(id){ return $(id).value.trim(); }
   function phone(s){ return s.replace(/[^0-9+*#]/g, ''); }
   function vesc(s){ return s.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
+  function stamp(d){ return d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); }
+  function day(d){ return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+  function parseTime(s){ return s ? new Date(s.length === 10 ? s + 'T00:00' : s) : null; }
+  function badTime(){
+    var a = parseTime($('estart').value), b = parseTime($('eend').value);
+    return !!(a && b && ($('allday').checked ? b < a : b <= a));
+  }
+  function event(){
+    var title = val('etitle'), a = parseTime($('estart').value), b = parseTime($('eend').value);
+    if (!title || !a || badTime()) return '';
+    var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'SUMMARY:' + vesc(title)];
+    if ($('allday').checked) {
+      var end = new Date(b || a); end.setDate(end.getDate() + 1);
+      out.push('DTSTART;VALUE=DATE:' + day(a), 'DTEND;VALUE=DATE:' + day(end));
+    } else out.push('DTSTART:' + stamp(a), 'DTEND:' + stamp(b || new Date(a.getTime() + 3600000)));
+    if (val('eloc')) out.push('LOCATION:' + vesc(val('eloc')));
+    if (val('edesc')) out.push('DESCRIPTION:' + vesc(val('edesc')));
+    out.push('END:VEVENT', 'END:VCALENDAR');
+    return out.join('\r\n');
+  }
+  function place(){
+    var q = val('gq');
+    if (!q) return '';
+    return ($('gmap').value === 'apple' ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(q);
+  }
   function formatted(){
     var kind = $('kind').value;
+    if (kind === 'event') return event();
+    if (kind === 'geo') return place();
     if (kind === 'tel') { var t = phone(val('tnum')); return t ? 'tel:' + t : ''; }
     if (kind === 'sms') { var n = phone(val('snum')); return n ? 'SMSTO:' + n + ':' + val('sbody') : ''; }
     if (kind === 'mail') {
@@ -12734,7 +12798,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   function useLogo(){ return $('logo').checked && logoImg.complete && logoImg.naturalWidth > 0; }
 
   /* 回傳 canvas；內容超過容量時丟出例外 */
-  function build(value, target){
+  function build(value, target, opts){
+    opts = opts || {};
     var logo = useLogo();
     var qr = qrcode(0, logo ? 'H' : 'M'); qr.addData(value, 'Byte'); qr.make();
     var n = qr.getModuleCount(), quiet = 4;
@@ -12742,8 +12807,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var size = (n + quiet * 2) * cell;
     var canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     var pad = Math.round(size * 0.05), big = Math.round(size * 0.055), small = Math.round(size * 0.032);
-    var caption = $('caption').value.trim();
-    var urlText = tab === 'url' && $('showurl').checked ? value : '';
+    var caption = (typeof opts.caption === 'string' ? opts.caption : $('caption').value).trim();
+    var withUrl = typeof opts.url === 'boolean' ? opts.url : tab === 'url' && $('showurl').checked;
+    var urlText = withUrl ? value : '';
     g.font = '700 ' + big + 'px ' + FONT;
     var top = caption ? wrap(g, caption, size - pad * 2, 2) : [];
     g.font = small + 'px ' + FONT;
@@ -12838,14 +12904,29 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }, i * 300);
     });
   }
-  function baseName(){
-    var t = $('caption').value.replace(/[\\\/:*?"<>|\x00-\x1f\x7f]/g, '-').replace(/^[\s.\-]+|[\s.\-]+$/g, '');
+  function baseName(title){
+    var t = (title || $('caption').value).replace(/[\\\/:*?"<>|\x00-\x1f\x7f]/g, '-').replace(/^[\s.\-]+|[\s.\-]+$/g, '');
     return Array.from(t).slice(0, 40).join('') || 'qrcode';
   }
   function number(i){ return (i < 9 ? '0' : '') + (i + 1); }
 
-  var MAX = 30, batchFiles = [], batchValues = [], pageFiles = [], timer = 0;
+  var MAX = 30, batchFiles = [], batchValues = [], batchTitles = [], pageFiles = [], timer = 0;
   function isBatch(){ return tab === 'url' && $('batch').checked; }
+
+  /* 批次的「網址,標題」。網址本身可能有逗號，只在判斷得出是標題時才切開 */
+  function splitTitle(line){
+    var at = line.search(/[\t，]/);
+    if (at < 0) {
+      at = line.lastIndexOf(',');
+      if (at < 0) return [line, ''];
+      var tail = line.slice(at + 1);
+      var plain = line.slice(0, at).indexOf('?') < 0 && !/[\/=&?#%]/.test(tail) && !/^[-+]?[\d.]+z?$/.test(tail);
+      if (!(/[^\x00-\x7f]/.test(tail) || /^\s/.test(tail) || plain)) return [line, ''];
+    }
+    var head = line.slice(0, at).trim();
+    if (!/^https?:\/\//i.test(normalize(head))) return [line, ''];
+    return [head, line.slice(at + 1).trim()];
+  }
 
   function clearSheet(){
     pageFiles = [];
@@ -12859,7 +12940,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     if (tab === 'scan') return;
     clearTimeout(timer);
     clearSheet();
-    batchFiles = []; batchValues = [];
+    batchFiles = []; batchValues = []; batchTitles = [];
+    $('rmsg').textContent = '';
     $('grid').textContent = ''; $('batchresult').hidden = true; $('sheet').hidden = true;
     var out = $({url:'msg', wifi:'wmsg', fmt:'fmsg'}[tab]);
     out.textContent = ''; $('cleaned').textContent = '';
@@ -12867,23 +12949,30 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var removed = [], list;
     if (isBatch()) {
       hideResult();
-      list = lines().slice(0, MAX).map(function(x){ return prepare(x, removed); });
+      list = lines().slice(0, MAX).map(function(x){ var p = splitTitle(x); return {value: prepare(p[0], removed), title: p[1]}; });
     } else {
       var one = tab === 'url' ? prepare($('text').value, removed) : content();
       list = one ? [one] : [];
     }
     if (removed.length) $('cleaned').textContent = '已移除追蹤參數：' + removed.join('、') + '（取消勾選可還原）';
-    if (!list.length) return hideResult();
+    if (!list.length) {
+      if (tab === 'fmt' && $('kind').value === 'event' && badTime()) out.textContent = '結束時間要晚於開始時間';
+      return hideResult();
+    }
 
     if (isBatch()) {
       timer = setTimeout(function(){
-        var bad = [], total = lines().length;
-        list.forEach(function(value, i){
+        var bad = [], total = lines().length, used = {};
+        list.forEach(function(item, i){
           try {
-            var url = build(value, $('hires').checked ? 3000 : 1024).toDataURL('image/png');
-            batchFiles.push(toFile(url, baseName() + '-' + number(i) + '.png'));
-            batchValues.push(value);
-            addImage($('grid'), url, value);
+            var url = build(item.value, $('hires').checked ? 3000 : 1024, item.title ? {caption: item.title} : null).toDataURL('image/png');
+            var name = item.title ? baseName(item.title) : baseName() + '-' + number(i), n = name;
+            for (var k = 2; used[n.toLowerCase()]; k++) n = name + '-' + k;
+            used[n.toLowerCase()] = true;
+            batchFiles.push(toFile(url, n + '.png'));
+            batchValues.push(item.value);
+            batchTitles.push(item.title);
+            addImage($('grid'), url, item.title || item.value);
           } catch (e) { bad.push(i + 1); }
         });
         var notes = [];
@@ -12925,10 +13014,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       page.width = W; page.height = H;
       g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
       for (var k = 0; k < per && p * per + k < count; k++) {
-        var value = batchValues[batch ? p * per + k : 0];
+        var at = batch ? p * per + k : 0, value = batchValues[at];
+        var opts = batch && batchTitles[at] ? {caption: batchTitles[at]} : null;
         var bw = cw - gap, bh = ch - gap;
-        var c = build(value, Math.floor(Math.min(bw, bh)));
-        if (c.height > bh) c = build(value, Math.floor(c.width * bh / c.height));
+        var c = build(value, Math.floor(Math.min(bw, bh)), opts);
+        if (c.height > bh) c = build(value, Math.floor(c.width * bh / c.height), opts);
         var f = Math.min(1, bw / c.width, bh / c.height), w = c.width * f, h = c.height * f;
         var x = margin + (k % cols) * cw, y = margin + Math.floor(k / cols) * ch;
         g.drawImage(c, x + (cw - w) / 2, y + (ch - h) / 2, w, h);
@@ -12976,6 +13066,84 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   $('wipe').onclick = function(){ items = []; store('qr-history', []); drawHistory(); };
 
+  /* ---------- 全螢幕顯示 ---------- */
+  var lock = null;
+  function wake(){
+    if (!navigator.wakeLock || $('full').hidden) return;
+    navigator.wakeLock.request('screen').then(function(l){
+      if ($('full').hidden) return l.release();
+      lock = l;
+    }).catch(function(){});
+  }
+  function openFull(src, bg){
+    $('fullimg').src = src; $('full').style.background = bg;
+    $('full').hidden = false; document.body.style.overflow = 'hidden';
+    wake();
+  }
+  function closeFull(){
+    $('full').hidden = true; document.body.style.overflow = '';
+    if (lock) { lock.release().catch(function(){}); lock = null; }
+  }
+  $('full').onclick = closeFull;
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeFull(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) wake(); });
+  $('fullbtn').onclick = function(){ if (file) { remember(); openFull($('qr').src, $('bg').value); } };
+
+  /* ---------- 複製圖片 ---------- */
+  $('copyimg').onclick = function(){
+    if (!file) return;
+    var say = function(t){ $('rmsg').textContent = t; };
+    var fail = function(){ say('無法複製圖片，請改用「下載圖片」或長按圖片。'); };
+    remember();
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) return fail();
+    navigator.clipboard.write([new ClipboardItem({'image/png': file})]).then(function(){ say('圖片已複製'); }, fail);
+  };
+
+  /* ---------- 常用收藏（只存在本機） ---------- */
+  var favs = load('qr-favs', []), FAVMAX = 20;
+  if (!Array.isArray(favs)) favs = [];
+  function favName(value){
+    var c = $('caption').value.trim();
+    if (c) return c;
+    if (tab === 'wifi') return 'Wi-Fi：' + $('ssid').value;
+    if (tab === 'fmt') {
+      var k = $('kind').value;
+      return {vcard: '名片：' + val('vname'), tel: '電話：' + val('tnum'), mail: 'Email：' + val('mto'), sms: '簡訊：' + val('snum'), event: '活動：' + val('etitle'), geo: '地點：' + val('gq')}[k];
+    }
+    return value;
+  }
+  function drawFavs(){
+    $('favlist').textContent = '';
+    favs.forEach(function(f, i){
+      var row = document.createElement('div'), go = document.createElement('button'), del = document.createElement('button');
+      row.className = 'fav'; go.type = del.type = 'button';
+      go.textContent = f.name.length > 60 ? f.name.slice(0, 60) + '…' : f.name;
+      del.textContent = '✕'; del.setAttribute('aria-label', '刪除收藏：' + f.name);
+      go.onclick = function(){
+        var c = build(f.value, 1024, {caption: f.caption, url: false});
+        openFull(c.toDataURL('image/png'), $('bg').value);
+      };
+      del.onclick = function(){
+        if (!window.confirm('刪除收藏「' + go.textContent + '」？')) return;
+        favs.splice(i, 1); store('qr-favs', favs); drawFavs();
+      };
+      row.appendChild(go); row.appendChild(del); $('favlist').appendChild(row);
+    });
+    $('favs').hidden = tab === 'scan' || !favs.length;
+  }
+  $('favadd').onclick = function(){
+    if (!file) return;
+    var value = batchValues[0], say = function(t){ $('rmsg').textContent = t; };
+    if (tab === 'wifi' && $('sec').value !== 'nopass' && !window.confirm('收藏會把 Wi-Fi 密碼存在這支手機裡，確定要收藏嗎？')) return;
+    var item = {name: favName(value), value: value, caption: $('caption').value.trim()};
+    var rest = favs.filter(function(f){ return f.value !== value; });
+    if (rest.length >= FAVMAX) return say('收藏最多 ' + FAVMAX + ' 個，請先刪除不用的。');
+    favs = [item].concat(rest);
+    store('qr-favs', favs); drawFavs();
+    var saved = load('qr-favs', []);
+    say(Array.isArray(saved) && saved.length === favs.length ? '已加入收藏' : '瀏覽器不允許儲存，關閉後收藏會消失。');
+  };
+
   /* ---------- 記住設定（不含任何輸入內容） ---------- */
   var CHECKS = ['clean','batch','showurl','hires','logo'], VALUES = ['fg','bg','per'];
   function saveSettings(){
@@ -13005,6 +13173,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $('showurlrow').hidden = tab !== 'url';
     $('urlopts').hidden = tab !== 'url';
     if (tab !== 'scan') stopLive();
+    drawFavs();
     $('scanresult').hidden = tab !== 'scan' || !$('found').textContent;
     if (tab === 'scan') { hideResult(); $('batchresult').hidden = $('sheet').hidden = true; } else render();
   }
@@ -13015,16 +13184,26 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       show();
     };
   });
-  ['text','ssid','pass','caption','vname','vorg','vtitle','vtel','vmail','vurl','vadr','tnum','mto','msub','mbody','snum','sbody'].forEach(function(id){ $(id).addEventListener('input', render); });
-  ['sec','hiddennet','showurl','hires','clean','batch'].forEach(function(id){ $(id).addEventListener('change', render); });
+  ['text','ssid','pass','caption','vname','vorg','vtitle','vtel','vmail','vurl','vadr','tnum','mto','msub','mbody','snum','sbody','etitle','estart','eend','eloc','edesc','gq'].forEach(function(id){ $(id).addEventListener('input', render); });
+  ['sec','hiddennet','showurl','hires','clean','batch','estart','eend','gmap'].forEach(function(id){ $(id).addEventListener('change', render); });
   $('text').addEventListener('change', remember);
   $('kind').onchange = function(){
     var k = this.value;
-    ['vcard','tel','mail','sms'].forEach(function(n){ $('f-' + n).hidden = n !== k; });
+    ['vcard','tel','mail','sms','event','geo'].forEach(function(n){ $('f-' + n).hidden = n !== k; });
+    render();
+  };
+  $('allday').onchange = function(){
+    var on = this.checked;
+    ['estart','eend'].forEach(function(id){
+      var e = $(id), v = e.value;
+      e.type = on ? 'date' : 'datetime-local';
+      e.value = v ? (on ? v.slice(0, 10) : v.slice(0, 10) + 'T09:00') : '';
+    });
+    if (!on && $('eend').value && $('eend').value <= $('estart').value) $('eend').value = '';
     render();
   };
   $('fclear').onclick = function(){
-    Array.prototype.forEach.call($('tab-fmt').querySelectorAll('input,textarea'), function(e){ e.value = ''; });
+    Array.prototype.forEach.call($('tab-fmt').querySelectorAll('input:not([type=checkbox]),textarea'), function(e){ e.value = ''; });
     render();
   };
   $('sec').addEventListener('change', function(){ $('pass').hidden = this.value === 'nopass'; });
