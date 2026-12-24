@@ -1,7 +1,7 @@
 // 有網路時用最新版；沒網路或超過 2 秒未回應，改用手機裡的版本。
-const CACHE = 'qr-v5';
+const CACHE = 'qr-v6';
 const WAIT = 2000;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'logo.png', 'share.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png?v=9', 'icon-192.png?v=9', 'icon-512.png?v=9', 'icon-maskable-512.png?v=9', 'logo.png', 'share.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
 
-  const saved = caches.open(CACHE).then(c => c.match(req, {ignoreSearch: true}));
+  const saved = caches.open(CACHE).then(c => c.match(req, {ignoreSearch: req.mode === 'navigate'}));
   const online = fetch(req).then(res => {
     if (res.ok) {
       const copy = res.clone();
